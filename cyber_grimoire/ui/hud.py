@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 from OpenGL.GL import *
 
 from core.shader import Shader
-from core.mesh import DynamicQuad
+from core.mesh import QuadBatch
 from core.texture import Texture
 from core.camera import ortho
 
@@ -32,34 +32,27 @@ def _build_font_atlas() -> Texture:
 
 class HUD:
     def __init__(self, hud_shader: Shader):
-        self._shader = hud_shader
-        self._quad   = DynamicQuad()
-        self._font   = _build_font_atlas()
+        self._shader     = hud_shader
+        self._solid_batch = QuadBatch()
+        self._text_batch  = QuadBatch()
+        self._font        = _build_font_atlas()
 
     # ------------------------------------------------------------------
-    # Primitivos
+    # Primitivos (acumulam no batch, não desenham imediatamente)
     # ------------------------------------------------------------------
 
     def _solid(self, x, y, w, h, color, alpha=1.0):
-        self._shader.set_int("uUseTexture", 0)
-        self._shader.set_vec4("uColor", (*color, alpha))
-        self._quad.draw(x, y, w, h)
+        self._solid_batch.add(x, y, w, h, *color, alpha)
 
-    def _textured(self, x, y, w, h, tex_id, color=(1, 1, 1), alpha=1.0,
-                  u0=0.0, v0=0.0, u1=1.0, v1=1.0):
-        glActiveTexture(GL_TEXTURE0)
-        glBindTexture(GL_TEXTURE_2D, tex_id)
-        self._shader.set_int("uTexture", 0)
-        self._shader.set_int("uUseTexture", 1)
-        self._shader.set_vec4("uColor", (*color, alpha))
-        self._quad.draw(x, y, w, h, u0, v0, u1, v1)
+    def _text_quad(self, x, y, w, h, color, alpha, u0, v0, u1, v1):
+        self._text_batch.add(x, y, w, h, *color, alpha, u0, v0, u1, v1)
 
     # ------------------------------------------------------------------
     # Texto
     # ------------------------------------------------------------------
 
     def draw_text(self, x: float, y: float, text: str,
-                  scale: float = 1.0, color=(0.85, 0.95, 1.0)):
+                  scale: float = 1.0, color=(0.85, 0.95, 1.0), alpha=1.0):
         cw = FONT_CW * scale
         ch = FONT_CH * scale
         for i, c in enumerate(text):
@@ -70,8 +63,8 @@ class HUD:
             v0 = (code // FONT_COLS) / FONT_ROWS
             du = 1.0 / FONT_COLS
             dv = 1.0 / FONT_ROWS
-            self._textured(x + i * cw, y, cw, ch, self._font.id,
-                           color=color, u0=u0, v0=v0, u1=u0+du, v1=v0+dv)
+            self._text_quad(x + i * cw, y, cw, ch, color, alpha,
+                            u0, v0, u0 + du, v0 + dv)
 
     # ------------------------------------------------------------------
     # Componentes
@@ -82,27 +75,26 @@ class HUD:
         color = (0.0, 0.95, 1.0) if side == "player" else (0.95, 0.3, 0.85)
         bar_c = (1.0, 0.2, 0.2) if pct < 0.3 else color
 
-        self._solid(x, y, 280, 64, (0.05, 0.05, 0.12), 0.75)
-        self._solid(x, y, 280, 2,  color, 0.9)   # borda top
-        self._solid(x, y+62, 280, 2, color, 0.9)  # borda bot
-        self._solid(x, y, 2, 64, color, 0.9)      # borda left
-        self._solid(x+278, y, 2, 64, color, 0.9)  # borda right
+        self._solid(x,     y,     280, 64, (0.05, 0.05, 0.12), 0.75)
+        self._solid(x,     y,     280,  2, color, 0.9)
+        self._solid(x,     y+62,  280,  2, color, 0.9)
+        self._solid(x,     y,       2, 64, color, 0.9)
+        self._solid(x+278, y,       2, 64, color, 0.9)
 
-        self.draw_text(x+8, y+44, f"CORE // {side.upper()}", 0.9, (0.7, 0.75, 0.9))
-        self.draw_text(x+8, y+28, name, 1.2, color)
-        lp_color = (1, 0.3, 0.3) if pct < 0.3 else color
-        self.draw_text(x+170, y+44, f"{lp}/{max_lp} LP", 1.0, lp_color)
+        self.draw_text(x+8,   y+44, f"CORE // {side.upper()}", 0.9, (0.7, 0.75, 0.9))
+        self.draw_text(x+8,   y+28, name, 1.2, color)
+        lp_col = (1, 0.3, 0.3) if pct < 0.3 else color
+        self.draw_text(x+170, y+44, f"{lp}/{max_lp} LP", 1.0, lp_col)
 
-        self._solid(x+8,  y+8, 264, 8, (0.12, 0.12, 0.2), 1.0)
-        self._solid(x+8,  y+8, int(264 * pct), 8, bar_c, 1.0)
+        self._solid(x+8, y+8, 264,           8, (0.12, 0.12, 0.2), 1.0)
+        self._solid(x+8, y+8, int(264*pct),  8, bar_c, 1.0)
 
     def _side_panel(self, x, y, w, h, duel):
         self._solid(x, y, w, h, (0.04, 0.04, 0.1), 0.75)
-        # borda
         for dx, dy, bw, bh in [(0,0,w,2),(0,h-2,w,2),(0,0,2,h),(w-2,0,2,h)]:
             self._solid(x+dx, y+dy, bw, bh, (0.0, 0.95, 1.0), 0.8)
 
-        self.draw_text(x+10, y+h-22, "// LORE.LOG", 0.9, (0.0, 0.95, 1.0))
+        self.draw_text(x+10, y+h-22,  "// LORE.LOG", 0.9, (0.0, 0.95, 1.0))
         lore = [
             "Em 2077 duelos deixaram de ser",
             "papel. Discos de pulso projetam",
@@ -130,7 +122,7 @@ class HUD:
             self.draw_text(x+10, y+72-i*16, ln, 0.8, (0.7, 0.75, 0.9))
 
     # ------------------------------------------------------------------
-    # Render completo
+    # Render completo — 2 draw calls totais
     # ------------------------------------------------------------------
 
     def render(self, duel, width: int, height: int):
@@ -142,16 +134,28 @@ class HUD:
         self._shader.use()
         self._shader.set_mat4("uProj", proj)
 
-        # cabeçalho
+        # Acumula todos os elementos nos batches
+        self._solid_batch.begin()
+        self._text_batch.begin()
+
         self.draw_text(20, height-24, "CYBER * GRIMOIRE", 1.0, (0.0, 0.95, 1.0))
         self.draw_text(20, height-44, "DUEL // 2077",     1.6, (0.95, 0.3, 0.85))
 
-        # painéis de LP
-        self._core_hero(20, height-130, "RUNNER",   duel.player_lp, 4000, "player")
-        self._core_hero(width-300, height-130, "ICE.ROOT", duel.enemy_lp, 4000, "enemy")
+        self._core_hero(20,        height-130, "RUNNER",   duel.player_lp, 4000, "player")
+        self._core_hero(width-300, height-130, "ICE.ROOT", duel.enemy_lp,  4000, "enemy")
 
-        # painel lateral
         px, py, pw, ph = width-300, 20, 280, height-170
         self._side_panel(px, py, pw, ph, duel)
+
+        # Draw call 1: quads sólidos
+        self._shader.set_int("uUseTexture", 0)
+        self._solid_batch.flush()
+
+        # Draw call 2: texto (font atlas)
+        glActiveTexture(GL_TEXTURE0)
+        glBindTexture(GL_TEXTURE_2D, self._font.id)
+        self._shader.set_int("uTexture", 0)
+        self._shader.set_int("uUseTexture", 1)
+        self._text_batch.flush()
 
         glEnable(GL_DEPTH_TEST)

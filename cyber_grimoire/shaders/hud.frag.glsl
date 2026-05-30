@@ -1,18 +1,17 @@
 #version 330 core
 
 in vec2 vTexCoord;
+in vec4 vColor;
 
 uniform sampler2D uTexture;
-uniform vec4      uColor;
-uniform int       uUseTexture;  // 0 = cor sólida, 1 = textura modulada pela cor
+uniform int       uUseTexture;  // 0 = cor sólida, 1 = textura × cor
 
 out vec4 FragColor;
 
 void main() {
     if (uUseTexture == 1) {
-        vec4 tex = texture(uTexture, vTexCoord);
-        FragColor = tex * uColor;
+        FragColor = texture(uTexture, vTexCoord) * vColor;
     } else {
-        FragColor = uColor;
+        FragColor = vColor;
     }
 }
