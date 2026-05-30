@@ -52,4 +52,5 @@ class Shader:
         glUniform4f(self._loc(name), *v)
 
     def set_mat4(self, name: str, m: np.ndarray):
-        glUniformMatrix4fv(self._loc(name), 1, GL_FALSE, m.flatten().astype(np.float32))
+        # GL_TRUE: transpõe ao carregar (numpy é row-major, OpenGL espera column-major)
+        glUniformMatrix4fv(self._loc(name), 1, GL_TRUE, m.flatten().astype(np.float32))

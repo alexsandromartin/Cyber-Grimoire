@@ -2,10 +2,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from OpenGL.GL import *
 
-from ..core.shader import Shader
-from ..core.mesh import DynamicQuad
-from ..core.texture import Texture
-from ..core.camera import ortho
+from core.shader import Shader
+from core.mesh import DynamicQuad
+from core.texture import Texture
+from core.camera import ortho
 
 
 FONT_COLS = 16
