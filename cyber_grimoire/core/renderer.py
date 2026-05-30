@@ -20,8 +20,8 @@ SHADER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sha
 
 def _shader(name: str) -> Shader:
     return Shader(
-        os.path.join(SHADER_DIR, f"{name}.vert"),
-        os.path.join(SHADER_DIR, f"{name}.frag"),
+        os.path.join(SHADER_DIR, f"{name}.vert.glsl"),
+        os.path.join(SHADER_DIR, f"{name}.frag.glsl"),
     )
 
 

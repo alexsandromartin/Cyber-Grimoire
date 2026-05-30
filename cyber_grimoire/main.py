@@ -61,8 +61,8 @@ def main():
     camera   = OrbitalCamera()
     renderer = Renderer(os.path.join(ASSETS, "arena-bg.jpg"))
     hud      = HUD(Shader(
-        os.path.join(SHADERS, "hud.vert"),
-        os.path.join(SHADERS, "hud.frag"),
+        os.path.join(SHADERS, "hud.vert.glsl"),
+        os.path.join(SHADERS, "hud.frag.glsl"),
     ))
 
     # Callbacks de input
