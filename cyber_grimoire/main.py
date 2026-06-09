@@ -79,10 +79,20 @@ def main():
                       glfw.KEY_4: 3, glfw.KEY_5: 4}
             qwert  = {glfw.KEY_Q: 0, glfw.KEY_W: 1, glfw.KEY_E: 2,
                       glfw.KEY_R: 3, glfw.KEY_T: 4}
+
+            p2_digits = {glfw.KEY_6: 0, glfw.KEY_7: 1, glfw.KEY_8: 2,
+                         glfw.KEY_9: 3, glfw.KEY_0: 4}
+            p2_qwert  = {glfw.KEY_Y: 0, glfw.KEY_U: 1, glfw.KEY_I: 2,
+                         glfw.KEY_O: 3, glfw.KEY_P: 4}
+            
             if key in digits:
                 duel.attack_enemy(digits[key])
             elif key in qwert:
                 duel.toggle_player(qwert[key])
+            elif key in p2_digits:
+                duel.attack_player(p2_digits[key])
+            elif key in p2_qwert:
+                duel.toggle_enemy(p2_qwert[key])
 
     def on_mouse_btn(window, button, action, mods):
         x, y = glfw.get_cursor_pos(window)
