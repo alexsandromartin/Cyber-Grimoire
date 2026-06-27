@@ -1,0 +1,8 @@
+# Bytecode Python (regenerado automaticamente)
+__pycache__/
+*.pyc
+*.pyo
+
+# Arquivos de SO / editor
+.DS_Store
+Thumbs.db

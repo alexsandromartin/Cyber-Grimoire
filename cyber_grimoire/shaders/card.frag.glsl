@@ -1,46 +1,57 @@
-#version 330 core
+#version 460
 
-in vec2 vTexCoord;
+in vec2 uv;
+in vec3 fragPos;
+in vec3 normal;
 
 uniform sampler2D uTexture;
 uniform int       uHasTexture;   // 1 = carta com imagem, 0 = slot vazio
-uniform vec4      uTint;         // Multiplicador de estado (ATK / DEF)
-uniform vec3      uBorderColor;  // Cor usada apenas se o slot estiver vazio
-uniform float     uScanlineY;    // Posição animada em tempo real da scanline
+uniform vec4      uTint;         // multiplica a cor (estado ATK/DEF)
+uniform vec3      uBorderColor;  // cor da moldura (slot vazio)
+uniform float     uScanlineY;    // posição animada da linha de varredura
 
-out vec4 FragColor;
+uniform vec3      lightPos;
+uniform vec3      lightColor;
+uniform vec3      viewPos;
+uniform float     ambient;
 
-void main() {
+out vec4 finalColor;
+
+// Iluminação de Phong aplicada sobre a cor da textura
+vec3 phong(vec3 base){
+    vec3 N = normalize(normal);
+    vec3 L = normalize(lightPos - fragPos);
+    vec3 V = normalize(viewPos - fragPos);
+    vec3 R = reflect(-L, N);
+    float diff = max(dot(N, L), 0.0);
+    float spec = pow(max(dot(V, R), 0.0), 24.0);
+    return base * ambient + lightColor * (diff * base + spec * 0.4);
+}
+
+void main(){
     vec4 color;
 
     if (uHasTexture == 1) {
-        // Carrega a textura completa da carta (imagem + bordas + tipografia nativa)
-        color = texture(uTexture, vTexCoord) * uTint;
+        // CARTA COM IMAGEM: amostra a textura no UV e aplica a iluminação.
+        color = texture(uTexture, uv) * uTint;
+        color.rgb = phong(color.rgb);
 
-
-        // Efeito de Scanline Digital passando sobre a imagem da carta
-        float dist = abs(vTexCoord.y - uScanlineY);
+        // Linha de varredura: uma faixa clara que sobe/desce na carta (efeito
+        // "scanline" estilo cyberpunk). uScanlineY é animado lá no Python.
+        float dist = abs(uv.y - uScanlineY);
         if (dist < 0.012) {
-            // Adiciona um feixe luminoso linear cibernético horizontal
-            color.rgb += vec3(0.25) * color.a; 
+            color.rgb += vec3(0.25) * color.a;
         }
     } else {
-        // Slot inteiramente vazio: desenha uma moldura neon minimalista no espaço
+        // SLOT VAZIO: sem textura. Desenhamos uma moldura na mão usando o próprio
+        // UV pra detectar a borda (mapeamento procedural, sem imagem).
         float border = 0.03;
-        bool at_edge = vTexCoord.x < border || vTexCoord.x > 1.0 - border ||
-                       vTexCoord.y < border || vTexCoord.y > 1.0 - border;
-                       
-        if (at_edge) {
-            color = vec4(uBorderColor, 0.4);
-        } else {
-            color = vec4(0.0, 0.0, 0.0, 0.0);
-        }
+        bool edge = uv.x < border || uv.x > 1.0 - border ||
+                    uv.y < border || uv.y > 1.0 - border;
+        color = edge ? vec4(uBorderColor, 0.4) : vec4(0.0);
     }
 
-    // Se o pixel for transparente nas quinas da carta, descarta ou preserva alpha corretamente
-    if (color.a < 0.05) {
-        discard;
-    }
-
-    FragColor = color;
+    // Descarta pixels quase transparentes (não pinta, não entra no depth buffer).
+    if (color.a < 0.05) discard;
+    finalColor = color;
 }

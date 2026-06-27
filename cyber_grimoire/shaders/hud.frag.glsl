@@ -1,17 +1,17 @@
-#version 330 core
+#version 460
 
-in vec2 vTexCoord;
-in vec4 vColor;
+in vec2 uv;
+in vec4 color;
 
 uniform sampler2D uTexture;
-uniform int       uUseTexture;  // 0 = cor sólida, 1 = textura × cor
+uniform int       uUseTexture;   // 0 = cor sólida, 1 = textura (texto) × cor
 
-out vec4 FragColor;
+out vec4 finalColor;
 
-void main() {
+void main(){
     if (uUseTexture == 1) {
-        FragColor = texture(uTexture, vTexCoord) * vColor;
+        finalColor = texture(uTexture, uv) * color;
     } else {
-        FragColor = vColor;
+        finalColor = color;
     }
 }

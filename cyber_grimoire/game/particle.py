@@ -39,10 +39,16 @@ class Particle:
 
 
 class ParticleSystem:
+    """Gerencia uma lista de partículas (os cubinhos neon do impacto/explosão).
+    spawn() cria várias de uma vez; update() move todas e descarta as que
+    'morreram' (passaram do tempo de vida)."""
+
     def __init__(self):
         self.particles: list[Particle] = []
 
     def spawn(self, x: float, y: float, z: float, n: int = 22):
+        # Cria n partículas saindo do ponto (x,y,z) com velocidades aleatórias
+        # (pra explodir em todas as direções) e cores neon sorteadas.
         now = time.time()
         for _ in range(n):
             self.particles.append(Particle(

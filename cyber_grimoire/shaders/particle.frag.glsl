@@ -1,9 +1,9 @@
-#version 330 core
+#version 460
 
-uniform vec4 uColor;  // rgb + alpha
+uniform vec4 uColor;   // cor + transparência da partícula
 
-out vec4 FragColor;
+out vec4 finalColor;
 
-void main() {
-    FragColor = uColor;
+void main(){
+    finalColor = uColor;
 }
