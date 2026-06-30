@@ -6,8 +6,7 @@ from .card import Card
 
 @dataclass
 class Slot:
-    """Uma das 5 zonas do campo de um jogador: pode estar vazia ou ter uma carta.
-    Guarda também o estado visual (rotação atual e se está 'glitchando')."""
+
 
     card: Optional[Card] = None
     position: str = "ATK"   # "ATK" (ataque) | "DEF" (defesa) — afeta o combate

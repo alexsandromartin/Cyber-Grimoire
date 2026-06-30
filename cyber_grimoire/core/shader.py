@@ -3,18 +3,6 @@ from OpenGL.GL import *
 
 
 class Shader:
-    """Carrega, compila e linka um par de shaders (programa da GPU).
-
-    Shader é um programinha que roda DENTRO da placa de vídeo. A gente usa dois:
-      - vertex shader  (.vert.glsl): roda 1x por vértice; calcula a posição final
-        na tela (multiplica pelas matrizes projeção/view/model).
-      - fragment shader (.frag.glsl): roda 1x por pixel; calcula a cor (textura,
-        iluminação de Phong, etc.).
-    Os dois juntos, depois de compilados e "linkados", formam um 'program'. Pra
-    desenhar a gente ativa o program com use() e manda os 'uniforms' (parâmetros
-    globais, ex: as matrizes e a luz) com os set_* abaixo.
-    """
-
     def __init__(self, vert_path: str, frag_path: str):
         # Lê o código-fonte GLSL dos dois arquivos de texto.
         with open(vert_path) as f:

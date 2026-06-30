@@ -9,7 +9,6 @@ NEON_COLORS: list[Tuple[float, float, float]] = [
     (0.85, 1.0,  0.2),
 ]
 
-
 @dataclass
 class Particle:
     x: float;  y: float;  z: float
@@ -39,9 +38,6 @@ class Particle:
 
 
 class ParticleSystem:
-    """Gerencia uma lista de partículas (os cubinhos neon do impacto/explosão).
-    spawn() cria várias de uma vez; update() move todas e descarta as que
-    'morreram' (passaram do tempo de vida)."""
 
     def __init__(self):
         self.particles: list[Particle] = []

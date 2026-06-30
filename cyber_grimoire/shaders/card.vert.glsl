@@ -1,9 +1,9 @@
 #version 460
 
 // Atributos dos vértices
-layout(location = 0) in vec3 a_pos;     // posição
-layout(location = 1) in vec3 a_normal;  // normal
-layout(location = 2) in vec2 a_uv;      // coordenada de textura
+layout(location = 0) in vec3 a_pos;    
+layout(location = 1) in vec3 a_normal;  
+layout(location = 2) in vec2 a_uv;      
 
 // Matrizes
 uniform mat4 projMatrix;

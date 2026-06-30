@@ -9,21 +9,13 @@ from .projectile import ProjectileSystem
 
 CARD_H = 1.82
 
-# Posição dos heróis 3D de cada lado — DEVE bater com o renderer.
 CORE_Y = 1.1
 PLAYER_CORE = (0.0, CORE_Y,  4.5)
 ENEMY_CORE  = (0.0, CORE_Y, -4.5)
 
-# O @dataclass faz o Python gerar o __init__ automaticamente a partir dos
-# campos declarados abaixo (em vez de a gente escrever "self.x = x" pra cada um).
+
 @dataclass
 class Duel:
-    """Estado completo de uma partida e todas as regras do jogo.
-
-    É o "cérebro" do jogo (separado da parte gráfica): guarda as cartas dos dois
-    lados, de quem é a vez, o que está selecionado, o log e os sistemas de
-    projéteis/partículas. O main.py e o renderer só LEEM esse estado; quem muda
-    são os métodos daqui (select, confirm_attack, end_turn, etc.)."""
 
     player: list[Slot] = field(default_factory=list)
     enemy:  list[Slot] = field(default_factory=list)
@@ -60,9 +52,7 @@ class Duel:
         self.log.insert(0, msg)
         self.log = self.log[:7]
 
-    # ------------------------------------------------------------------
     # Helpers
-    # ------------------------------------------------------------------
 
     def _slots(self, side: str) -> list:
         return self.player if side == "player" else self.enemy
@@ -89,9 +79,7 @@ class Duel:
             return None
         return self._slots(self.turn)[self.selected]
 
-    # ------------------------------------------------------------------
     # Turnos
-    # ------------------------------------------------------------------
 
     def end_turn(self):
         if self.game_over:
@@ -139,9 +127,7 @@ class Duel:
             name = "ICE.ROOT"
         self.push_log(f"[WIN] {name} venceu — cartas inimigas eliminadas!")
 
-    # ------------------------------------------------------------------
     # Seleção / ações (sempre no lado da vez)
-    # ------------------------------------------------------------------
 
     def select(self, idx: int):
         if self.game_over or not (0 <= idx < 5):
@@ -152,7 +138,6 @@ class Duel:
         self.selected = None if self.selected == idx else idx
 
     def flip_card(self, idx: int):
-        """Alterna a carta da zona idx entre ATAQUE e DEFESA (consome o turno)."""
         if self.game_over or not (0 <= idx < 5):
             return
         s = self._slots(self.turn)[idx]
@@ -168,7 +153,6 @@ class Duel:
         self.flip_card(self.selected)
 
     def confirm_attack(self, target_idx: int):
-        """Carta selecionada (em ATAQUE) ataca a carta inimiga target_idx."""
         if self.game_over or self.selected is None or not (0 <= target_idx < 5):
             return
         side = self.turn
@@ -190,9 +174,7 @@ class Duel:
         self.push_log(f"[{self._tag(side)}] {a.card.name} ataca {b.card.name}")
         self.end_turn()
 
-    # ------------------------------------------------------------------
-    # Impacto / combate (chamado pelo ProjectileSystem)
-    # ------------------------------------------------------------------
+    # Impacto / combate
 
     def on_projectile_hit(self, p):
         self.particles.spawn(p.x, p.y, p.z)
@@ -233,9 +215,7 @@ class Duel:
             s.card = None
             self.push_log(f"[KO] {name} destruida ({self._tag(side)})")
 
-    # ------------------------------------------------------------------
     # Atualização por frame
-    # ------------------------------------------------------------------
 
     def update(self, dt: float):
         self.projectiles.update(dt, self)

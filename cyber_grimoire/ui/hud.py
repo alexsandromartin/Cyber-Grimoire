@@ -8,7 +8,7 @@ from core.shader import Shader
 from core.mesh import QuadBatch
 from core.texture import Texture
 
-# Grid do Atlas de Fonte (Não alterar) — esses valores descrevem como as letras
+# Grid do Atlas de Fonte | Esses valores descrevem como as letras
 # estão organizadas dentro do font_atlas.png (16 colunas × 6 linhas, cada célula
 # 10×16 px). Mudar aqui sem refazer a imagem quebra o recorte das letras.
 FONT_COLS = 16
@@ -16,25 +16,16 @@ FONT_ROWS = 6
 FONT_CW   = 10
 FONT_CH   = 16
 
-# Atlas de fonte pré-gerado (carregado como textura; o texto é desenhado pela OpenGL).
 FONT_ATLAS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                "..", "assets", "font_atlas.png")
 
 
 def _ascii(text: str) -> str:
-    """Remove acentos (o atlas de fonte só tem ASCII), ex: 'Lâmina' -> 'Lamina'."""
+    # Remove acentos (o atlas de fonte só tem ASCII).
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
 class HUD:
-    """Interface 2D por cima da cena 3D: títulos, barras dos heróis, log, painéis
-    e os avisos de vez/vitória.
-
-    Tudo é desenhado com retângulos (QuadBatch) e projeção ortográfica. O texto
-    NÃO usa biblioteca de fonte em runtime: a gente tem uma imagem (atlas) com
-    todas as letras lado a lado, e pra cada caractere recorta o pedacinho certo
-    da imagem via coordenadas de textura. Usamos dois batches separados pra
-    mandar tudo em apenas 2 draw calls (sólidos + texto)."""
 
     def __init__(self, hud_shader: Shader):
         self._shader      = hud_shader
@@ -43,9 +34,7 @@ class HUD:
         # Carrega o atlas pré-gerado (sem mipmap p/ texto nítido 1:1)
         self._font        = Texture(FONT_ATLAS_PATH, mipmap=False)
 
-    # ------------------------------------------------------------------
     # Primitivos
-    # ------------------------------------------------------------------
 
     def _solid(self, x, y, w, h, color, alpha=1.0):
         self._solid_batch.add(x, y, w, h, *color, alpha)
@@ -53,9 +42,7 @@ class HUD:
     def _text_quad(self, x, y, w, h, color, alpha, u0, v0, u1, v1):
         self._text_batch.add(x, y, w, h, *color, alpha, u0, v0, u1, v1)
 
-    # ------------------------------------------------------------------
     # Texto e Sistemas de Quebra Automática
-    # ------------------------------------------------------------------
 
     def draw_text(self, x: float, y: float, text: str,
                   scale: float = 1.0, color=(0.85, 0.95, 1.0), alpha=1.0):
@@ -104,9 +91,7 @@ class HUD:
             lines.append(current_line)
         return lines
 
-    # ------------------------------------------------------------------
     # Componentes
-    # ------------------------------------------------------------------
 
     def _core_hero(self, x, y, name, count, max_count, side):
         pct   = max(0.0, count / max_count)
@@ -249,9 +234,7 @@ class HUD:
         sx = (width - len(sub) * scw) / 2
         self.draw_text(sx, height / 2 - 40, sub, 1.0, (0.8, 0.86, 0.95))
 
-    # ------------------------------------------------------------------
     # Render completo
-    # ------------------------------------------------------------------
 
     def render(self, duel, width: int, height: int, show_info: bool = False):
         # Desliga o teste de profundidade: o HUD é 2D e fica SEMPRE por cima da

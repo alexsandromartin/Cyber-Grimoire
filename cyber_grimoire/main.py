@@ -1,22 +1,8 @@
 """
-Cyber-Grimoire — Duel 2077
-OpenGL 3.3 Core Profile + GLSL shaders
+Equipe: 
+Alexsandro Alves Martins - 541581
+Yvens Almeida Girão - 542481
 
-Requisitos:
-    pip install glfw PyOpenGL PyOpenGL_accelerate numpy Pillow
-
-Execução:
-    python main.py
-
-Jogo de turnos para 2 jogadores (hot-seat: o jogador da vez controla com o mouse):
-    CLIQUE ESQ   na sua carta e, em seguida, na carta inimiga a atacar
-                 (clicar de novo na carta selecionada cancela a seleção)
-    CLIQUE DIR / [D]  alterna a carta entre ATAQUE e DEFESA (defender — consome o turno)
-    [P]          passar a vez
-    [I]          mostrar/esconder o painel de info (com carta selecionada, mostra a lore)
-    [SPACE] reiniciar   [ESC] sair
-A câmera gira sozinha para o lado do jogador da vez.
-Vence quem eliminar todas as cartas do adversário.
 """
 
 import os
@@ -50,7 +36,6 @@ def main():
     if not glfw.init():
         sys.exit("GLFW init failed")
 
-    # Contexto OpenGL 4.6 Core (GLSL #version 460, como no material da disciplina)
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 4)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 6)
     glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
@@ -62,13 +47,13 @@ def main():
         sys.exit("Window create failed")
 
     glfw.make_context_current(win)
-    glfw.swap_interval(1)   # v-sync: limita a ~60 FPS e evita "tearing" na imagem
+    glfw.swap_interval(1)   # v-sync
 
     # Configurações globais de desenho da OpenGL:
     glEnable(GL_DEPTH_TEST)   # respeita profundidade (o que está na frente tampa o de trás)
     glEnable(GL_BLEND)        # liga transparência
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)   # fórmula de mistura por alpha
-    glEnable(GL_MULTISAMPLE)  # anti-aliasing (suaviza as bordas serrilhadas)
+    glEnable(GL_MULTISAMPLE)  # anti-aliasing 
 
     # Objetos principais
     duel     = Duel.new_game()
@@ -79,9 +64,8 @@ def main():
         os.path.join(SHADERS, "hud.frag.glsl"),
     ))
 
-    show_info = False   # painel lateral de info (alternado com a tecla I)
+    show_info = False 
 
-    # Callbacks de input — só o teclado de sistema (I/SPACE/ESC); o jogo é no mouse.
     def on_key(window, key, sc, action, mods):
         nonlocal duel, show_info
         if action != glfw.PRESS:
@@ -99,8 +83,8 @@ def main():
             show_info = not show_info      # mostra/esconde o painel de info
 
     def on_mouse(window, button, action, mods):
-        """Controle por clique (projeta cada carta/Core na tela e pega o mais próximo do cursor):
-        - botão ESQUERDO: seleciona a sua carta e ataca a carta/Core inimigo;
+        """Controle por clique:
+        - botão ESQUERDO: seleciona a sua carta e ataca a carta inimigo;
         - botão DIREITO : vira a sua carta (ATK/DEF) ou, no vazio, passa a vez."""
         nonlocal duel
         if action != glfw.PRESS or duel.game_over:
@@ -109,7 +93,6 @@ def main():
         fbw, fbh = glfw.get_framebuffer_size(window)
         winw, winh = glfw.get_window_size(window)
         cx, cy = glfw.get_cursor_pos(window)
-        # mapeia coords da janela -> framebuffer (telas com escala/DPI alto)
         sx = cx * (fbw / max(1, winw))
         sy = cy * (fbh / max(1, winh))
 
@@ -158,11 +141,6 @@ def main():
     glfw.set_key_callback(win, on_key)
     glfw.set_mouse_button_callback(win, on_mouse)
 
-    # ----- GAME LOOP -----
-    # O coração do programa: roda repetidamente até fechar a janela. A cada
-    # volta (frame) ele 1) calcula o tempo, 2) limpa a tela, 3) atualiza a
-    # lógica, 4) redesenha tudo. 'dt' é o tempo desde o frame anterior, usado
-    # nas animações pra ficarem na mesma velocidade independente do FPS.
     start_t = time.time()
     prev_t = start_t
     while not glfw.window_should_close(win):

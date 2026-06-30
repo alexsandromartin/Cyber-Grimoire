@@ -4,17 +4,6 @@ from OpenGL.GL import *
 
 
 class Texture:
-    """Carrega uma imagem (PNG/JPG) e a envia pra GPU como textura 2D.
-
-    Textura é a "figurinha" que a gente cola na geometria. No shader, cada
-    vértice tem uma coordenada UV (0..1) que diz qual pedaço da imagem cai ali;
-    a GPU interpola entre os vértices e pinta cada pixel com a cor da imagem.
-
-    O dicionário _cache evita recarregar a mesma imagem várias vezes: como as
-    cartas usam as mesmas texturas todo frame, a gente guarda o id já criado e
-    reaproveita (senão ia recriar textura na GPU sem parar e travar o jogo).
-    """
-
     _cache: dict = {}   # (caminho, repeat, mipmap) -> id da textura na GPU
 
     def __init__(self, path: str, repeat: bool = False, mipmap: bool = True):
