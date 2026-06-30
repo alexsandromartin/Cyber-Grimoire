@@ -24,8 +24,6 @@ SHADERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaders")
 
 
 def _project_to_screen(world, view, proj, w, h):
-    """Projeta um ponto 3D do mundo para coordenadas de tela (origem superior-esquerda,
-    como o cursor do mouse). Retorna None se o ponto estiver atrás da câmera."""
     p = glm.project(glm.vec3(*world), view, proj, glm.vec4(0, 0, w, h))
     if p.z < 0.0 or p.z > 1.0:
         return None
